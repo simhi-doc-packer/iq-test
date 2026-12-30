@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2f5bff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="מבחן IQ">
+<title>מבחן IQ — הערכה קוגניטיבית</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{
+  --bg:#eef2fa; --card:#ffffff; --ink:#0f172a; --muted:#5b6b85;
+  --pri:#2f5bff; --pri2:#7a5cff; --line:#e2e8f6; --soft:#f6f9ff;
+  --ok:#16a34a; --mid:#f59e0b; --bad:#ef4444;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Hebrew","Heebo","Assistant","Segoe UI",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+#app{position:fixed;inset:0;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+.screen.on{display:flex}
+
+/* ---------- welcome ---------- */
+.brand{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px}
+.logo{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  font-size:34px;background:linear-gradient(140deg,var(--pri),var(--pri2));
+  box-shadow:0 10px 24px rgba(47,91,255,.32)}
+.brand h1{margin:6px 0 0;font-size:24px;font-weight:800;letter-spacing:-.3px}
+.brand p{margin:0;font-size:13px;color:var(--muted)}
+.card{background:var(--card);border-radius:var(--r,18px);padding:14px;margin-top:12px;
+  box-shadow:0 2px 10px rgba(15,23,42,.06);border:1px solid var(--line)}
+.lbl{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:10px}
+.req{font-size:11px;font-weight:700;color:#b42318;background:#fee4e2;border-radius:999px;padding:2px 8px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:12px 6px;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--soft);font-size:14px;font-weight:700;color:#2b3b57;transition:.15s}
+.seg button.on{background:linear-gradient(140deg,var(--pri),var(--pri2));color:#fff;border-color:transparent;
+  box-shadow:0 6px 14px rgba(47,91,255,.28)}
+.exact{margin-top:10px}
+.exact select{width:100%;padding:12px;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--soft);font-size:15px;font-weight:700;color:#2b3b57;font-family:inherit;
+  appearance:none;-webkit-appearance:none;text-align:center}
+.hint{font-size:11.5px;color:var(--muted);margin:8px 2px 0;line-height:1.35}
+.ticks{list-style:none;margin:0;padding:0}
+.ticks li{position:relative;padding-right:16px;font-size:12.5px;line-height:1.45;color:#33415c;margin-bottom:5px}
+.ticks li:before{content:"•";position:absolute;right:2px;top:-1px;color:#2f5bff;font-weight:900;font-size:15px}
+.num{unicode-bidi:isolate;direction:ltr;display:inline-block}
+.spacer{flex:1}
+.primary{width:100%;height:54px;border-radius:16px;color:#fff;font-size:17px;font-weight:800;
+  background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 10px 22px rgba(47,91,255,.3)}
+.primary:disabled{opacity:.4;box-shadow:none}
+.ghost{width:100%;height:46px;border-radius:14px;font-size:14.5px;font-weight:700;color:#2b3b57;
+  background:#fff;border:1.5px solid var(--line)}
+
+/* ---------- test ---------- */
+.tbar{display:flex;align-items:center;gap:10px}
+.icon{width:36px;height:36px;border-radius:12px;background:#fff;border:1px solid var(--line);
+  font-size:15px;color:#5b6b85;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.prog{flex:1;min-width:0}
+.pbar{height:6px;background:#dfe6f6;border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .3s}
+.ptxt{font-size:11.5px;color:var(--muted);margin-top:5px;font-weight:600}
+.chip{font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:999px;
+  background:#e8eeff;color:#2f4fd0;flex:0 0 auto}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.4;margin:14px 2px 0;min-height:46px}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 0;min-height:0}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(80vw,290px);direction:ltr}
+.mcell{aspect-ratio:1;background:#fff;border:1.5px solid var(--line);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mcell.miss{border-style:dashed;border-color:#b9c6e6;background:#f4f7ff}
+.mcell.miss span{font-size:24px;font-weight:800;color:#9fb0d0}
+.series{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:nowrap;direction:ltr}
+.series .mcell{width:min(19vw,68px);height:min(19vw,68px);aspect-ratio:auto}
+.series .mcell.miss{width:min(19vw,68px);height:min(19vw,68px)}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(92vw,340px);margin:0 auto}
+.opts .opt{width:calc((100% - 16px)/3);max-width:118px}
+.opts.two .opt{width:calc((100% - 8px)/2);max-width:132px}
+.opt{background:#fff;border:1.5px solid var(--line);border-radius:13px;aspect-ratio:1;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;transition:.12s;padding:2px}
+.opt:active{transform:scale(.96)}
+.opt.sel{border-color:var(--pri);background:#eef3ff;box-shadow:0 0 0 3px rgba(47,91,255,.18)}
+.opts.tall{flex-direction:column;width:100%;gap:9px}
+.opts.tall .opt{width:100%;aspect-ratio:auto;padding:15px 16px;font-size:15.5px;font-weight:600;
+  justify-content:flex-start;text-align:right;line-height:1.3}
+.foot{font-size:11.5px;color:#8a97ad;text-align:center;margin:10px 0 0}
+
+/* ---------- result ---------- */
+#screen-result{overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+#screen-result.on{display:block}
+.rhead{text-align:center;margin-top:4px}
+.rlab{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.3px}
+.rscore{font-size:68px;font-weight:900;line-height:1;letter-spacing:-2px;
+  background:linear-gradient(135deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rband{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px}
+.rpct{font-size:13.5px;color:#33415c;margin-top:10px;font-weight:600}
+.ci{font-size:11.5px;color:var(--muted);margin-top:4px}
+.curve{margin-top:6px}
+.dom{margin-top:10px}
+.drow{display:flex;align-items:center;gap:9px;margin-top:9px}
+.dname{width:58px;font-size:12.5px;font-weight:700;flex:0 0 auto}
+.dbar{flex:1;height:9px;background:#e6ecfa;border-radius:99px;overflow:hidden;display:flex;justify-content:flex-start}
+.dbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(270deg,var(--pri),var(--pri2))}
+.dval{width:38px;font-size:12px;font-weight:800;color:#2b3b57;text-align:left;flex:0 0 auto}
+.rtext{font-size:12.5px;line-height:1.45;color:#33415c;margin-top:12px}
+.dis{font-size:10.5px;line-height:1.4;color:#8a97ad;margin-top:12px;text-align:center}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-end;z-index:50}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);
+  max-height:80vh;overflow-y:auto}
+.sheet h3{margin:0 0 10px;font-size:17px}
+.sheet p{font-size:13.5px;line-height:1.5;color:#33415c;margin:0 0 10px}
+.sheet b{color:#0f172a}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ welcome ============ -->
+  <section class="screen on" id="screen-welcome">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M32 13c-5-6-15-3-15 5 0 1-4 2-4 6 0 2 1 4 2 5-2 2-2 6 0 8 1 2 3 3 5 3 0 5 5 8 9 6 1 3 6 3 7 0"/>
+        <path d="M32 13c5-6 15-3 15 5 0 1 4 2 4 6 0 2-1 4-2 5 2 2 2 6 0 8-1 2-3 3-5 3 0 5-5 8-9 6-1 3-6 3-7 0"/>
+        <path d="M32 13v34"/></svg></div>
+      <h1>מבחן IQ</h1>
+      <p>הערכה קוגניטיבית מותאמת גיל</p>
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span>גיל הנבחן</span><span class="req">חובה</span></div>
+      <div class="seg" id="ageSeg">
+        <button data-age="adult">מבוגרים 18+</button>
+        <button data-age="child">ילדים <span class="num">6–17</span></button>
+        <button data-age="exact">גיל מדויק</button>
+      </div>
+      <div class="exact" id="exactWrap" hidden>
+        <select id="exactAge" aria-label="בחירת גיל"></select>
+        <div class="hint" id="exactHint"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span>מין</span><span class="req">חובה</span></div>
+      <div class="seg" id="genderSeg">
+        <button data-g="m">זכר</button>
+        <button data-g="f">נקבה</button>
+        <button data-g="o">אחר</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px"><span>איך זה עובד</span></div>
+      <ul class="ticks">
+        <li>15 שאלות: 5 ויזואליות, 5 מילוליות, 5 לוגיות — מהקל לקשה.</li>
+        <li>מאגר שאלות נפרד לכל שכבת גיל: <span class="num">6–9</span>, <span class="num">10–13</span>, <span class="num">14–17</span>, <span class="num">18+</span>.</li>
+        <li>ציון מנורמל לגיל: ממוצע 100, סטיית תקן 15, כולל אחוזון ופילוח יכולות.</li>
+      </ul>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="primary" id="startBtn" disabled>התחל מבחן</button>
+    <p class="foot" id="welcomeFoot">15 שאלות · ללא הגבלת זמן · התוצאה נשמרת במכשיר בלבד</p>
+  </section>
+
+  <!-- ============ test ============ -->
+  <section class="screen" id="screen-test">
+    <header class="tbar">
+      <button class="icon" id="quitBtn" aria-label="יציאה">✕</button>
+      <div class="prog">
+        <div class="pbar"><i id="pbarFill"></i></div>
+        <div class="ptxt" id="pText">שאלה 1</div>
+      </div>
+      <div class="chip" id="domChip">ויזואלי</div>
+    </header>
+    <p class="qtext" id="qText"></p>
+    <div class="stage" id="stage"></div>
+    <div class="opts" id="opts"></div>
+    <p class="foot" id="testFoot">אין זמן קצוב — ענה/י בקצב שלך</p>
+  </section>
+
+  <!-- ============ result ============ -->
+  <section class="screen" id="screen-result">
+    <div class="rhead">
+      <div class="rlab">הציון שלך</div>
+      <div class="rscore" id="rScore">100</div>
+      <div class="rband" id="rBand">ממוצע</div>
+      <div class="rpct" id="rPct"></div>
+      <div class="ci" id="rCi"></div>
+    </div>
+    <div class="card curve"><div id="curveBox"></div></div>
+    <div class="card dom">
+      <div class="lbl" style="margin-bottom:2px"><span>פילוח יכולות</span><span style="font-size:11px;color:#8a97ad">% תשובות נכונות</span></div>
+      <div id="domRows"></div>
+    </div>
+    <p class="rtext" id="rText"></p>
+    <div style="margin-top:14px">
+      <button class="primary" id="againBtn">מבחן חדש לנבחן אחר</button>
+    </div>
+    <p class="dis">המבחן הוא כלי להערכה עצמית בלבד. הוא אינו אבחון פסיכולוגי, אינו מחליף מבחן מוערך על ידי מומחה, והתוצאה מושפעת מעייפות, מתח וקצב העבודה. אין בו שמירת מידע או שליחת נתונים לשרת.</p>
+  </section>
+
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
